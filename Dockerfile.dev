@@ -1,0 +1,66 @@
+# Development container for the blog checkout at /home/wangbin/blog.
+# Build with ./build-dev-container.sh (podman, rootless).
+
+FROM docker.io/library/ruby:3.4.13-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+# bash, /usr/bin/test, grep, sort, head and tr come from the base image.
+# procps adds pgrep and ps.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash \
+      build-essential \
+      ca-certificates \
+      curl \
+      git \
+      pkg-config \
+      procps \
+      unzip \
+ && rm -rf /var/lib/apt/lists/*
+
+# Bundler version from jekyll/Gemfile.lock (BUNDLED WITH 2.5.11).
+RUN gem install bundler -v 2.5.11 --no-document
+
+# Node.js 24 LTS for the search builder described in plan.md.
+COPY --from=docker.io/library/node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=docker.io/library/node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+# Java 21 for add-book (readme.md requires Java >= 21).
+COPY --from=docker.io/library/eclipse-temurin:21-jdk-noble /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk \
+    PATH=/opt/sbt/bin:/opt/java/openjdk/bin:/usr/local/bundle/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# sbt launcher. The build itself pins sbt 1.10.0 in add-book/project/build.properties.
+RUN curl -fsSL -o /tmp/sbt.tgz https://github.com/sbt/sbt/releases/download/v1.10.0/sbt-1.10.0.tgz \
+ && tar -xzf /tmp/sbt.tgz -C /opt \
+ && rm /tmp/sbt.tgz
+
+# Build-time smoke test: required shell utilities and tool versions.
+RUN set -eu; \
+    for path in /bin/bash /usr/bin/test /usr/bin/pgrep /usr/bin/ps /usr/bin/grep /usr/bin/sort /usr/bin/head /usr/bin/tr; do \
+      test -x "$path" || { echo "missing $path" >&2; exit 1; }; \
+    done; \
+    java -version; node --version; npm --version; bundle --version; git --version
+
+# Dependency store. Mounted from the blog-dev-store volume at run time, so the
+# image keeps only the mount point. Downloads and installed dependencies use
+# separate folders. Gems go to deps/bundle, not into the image.
+ENV BUNDLE_PATH=/blog-dev/store/deps/bundle \
+    BUNDLE_USER_CACHE=/blog-dev/store/downloads/bundler \
+    BUNDLE_FROZEN=true \
+    COURSIER_CACHE=/blog-dev/store/downloads/coursier \
+    npm_config_cache=/blog-dev/store/downloads/npm \
+    SBT_OPTS="-Dsbt.ivy.home=/blog-dev/store/deps/ivy2 -Dsbt.boot.directory=/blog-dev/store/deps/sbt-boot -Dsbt.global.base=/blog-dev/store/deps/sbt"
+
+# Writable HOME at the path tcode forwards, and the store mount point.
+RUN mkdir -p /home/wangbin /blog-dev/store
+
+ENV HOME=/home/wangbin
+WORKDIR /home/wangbin/blog
+
+CMD ["bash"]
