@@ -67,6 +67,5 @@ exec podman run --rm --interactive --tty \
   --name "$CONTAINER" \
   "${MOUNTS[@]}" \
   --env HOME=/home/wangbin \
-  --publish 4001:4001 \
   --workdir "$PROJECT_DIR" \
   "$IMAGE" bash
