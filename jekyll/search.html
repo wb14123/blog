@@ -4,17 +4,18 @@ title : Search
 ---
 
 <section id="search">
-  <!-- Put the following javascript before the closing </head> tag. -->
-  <script>
-    (function() {
-     var cx = '009333916160064428241:b6_2xiih_a8';
-     var gcse = document.createElement('script'); gcse.type = 'text/javascript'; gcse.async = true;
-     gcse.src = (document.location.protocol == 'https:' ? 'https:' : 'http:') +
-     '//www.google.com/cse/cse.js?cx=' + cx;
-     var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(gcse, s);
-     })();
-  </script>
-
- <!-- Place this tag where you want both of the search box and the search results to render -->
- <gcse:search></gcse:search>
+  <noscript><p>Enable JavaScript to search this site.</p></noscript>
+  <div id="search-form" role="search" hidden>
+    <h1><label for="search-query">Search this site</label></h1>
+    <div class="controls">
+      <input id="search-query" type="search" autocomplete="off" autocorrect="off"
+             autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button id="search-submit" type="button">Search</button>
+    </div>
+  </div>
+  <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <button id="search-retry" type="button" hidden>Retry</button>
+  <ol id="search-results" role="list" aria-label="Search results"></ol>
+  <a id="search-more" href="#search-results" hidden>Show more</a>
+  <script type="module" src="/static/js/search.js"></script>
 </section>

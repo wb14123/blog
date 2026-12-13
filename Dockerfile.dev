@@ -24,7 +24,6 @@ RUN apt-get update \
 # Bundler version from jekyll/Gemfile.lock (BUNDLED WITH 2.5.11).
 RUN gem install bundler -v 2.5.11 --no-document
 
-# Node.js 24 LTS for the search builder described in plan.md.
 COPY --from=docker.io/library/node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=docker.io/library/node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \

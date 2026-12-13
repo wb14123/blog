@@ -13,6 +13,6 @@ As a programmer, I enjoy building side projects and contributing to open-source 
 
 I also keep track of the [places I've visited](/travel.html) and [the books I've read](/read.html). As the old Chinese saying goes: "Walk thousands of miles, and read thousands of books (行千里路，读万卷书)". I believe this broadens my horizons and enriches my life.
 
-If you're looking for something specific, you can use the [Search](/search.html) page. Please note that it's powered by Google, so newly published pages might take some time to appear in the search results.
+If you're looking for something specific, you can use the [Search](/search.html) page.
 
 Lastly, if you'd like to get in touch, feel free to email me at [bin.wang@mail.binwang.me](mailto:bin.wang@mail.binwang.me).

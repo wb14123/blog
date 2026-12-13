@@ -1,6 +1,8 @@
-## Install Ruby dependencies
+## Install the build tools
 
-Jekyll needs some ruby dependencies. The best way to install them is through [Bundler](https://bundler.io/). After install Bundler, run the following command to install all dependencies:
+Install Ruby, [Bundler](https://bundler.io/), and [Node.js 24 LTS](https://nodejs.org/). Make sure that `node` is on your `PATH`. Jekyll 4.3.3 uses Node.js to build the search index.
+
+Install the Ruby dependencies from the project root:
 
 ```
 cd ./jekyll
@@ -9,11 +11,37 @@ bundle install
 
 ## Start local server
 
-Start a local server to preview changes:
+From `jekyll/`, start the local server to preview changes:
 
 ```
 bundle exec jekyll serve --watch
 ```
+
+The search index requires a full build. Do not use `--incremental`. Restart the server after you change a file in `jekyll/_plugins/` or `scripts/`.
+
+## Run the search tests
+
+These dependencies are for tests only. The site build does not require npm. If necessary, install Minitest separately.
+
+For the browser and preview tests, install Chromium. If `chromium` is on your `PATH`, run these commands from the project root:
+
+```sh
+npm install --no-save --no-package-lock --prefix test/search playwright-core
+export CHROMIUM_PATH="$(command -v chromium)"
+```
+
+Before the watch test, stop the preview server and make sure that port 4001 is free. Run these commands in order from the project root:
+
+```
+ruby test/search/data/search_index_test.rb
+node --test test/search/engine/*.test.mjs test/search/ui/*.test.mjs
+ruby test/search/integration/build.rb
+node --test --test-concurrency=1 test/search/integration/queries.mjs test/search/integration/browser.cjs test/search/integration/preview.cjs
+```
+
+## Edit a poem
+
+Keep the filename in `jekyll/_poetry/` when you edit a poem. Links to the poem use an ID that comes from the filename.
 
 ## Create a new blog post
 

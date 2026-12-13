@@ -3,6 +3,7 @@ jekyll/_site/
 .jekyll-cache
 jekyll/vendor/
 jekyll/_drafts/
+/test/search/node_modules/
 CLAUDE*
 user_personality_context*
 
